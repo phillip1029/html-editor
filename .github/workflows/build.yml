@@ -2,8 +2,13 @@
 # macOS and Linux packages cannot be produced correctly on Windows (they need symlinks and
 # Unix file permissions), so this is how those two are built.
 #
-# Run it from the repository's Actions tab ("Run workflow"), or push a tag like v0.1.0.
-# The packages appear as downloadable artifacts on the run's page.
+# Run it from the repository's Actions tab ("Run workflow") to get test builds: the packages
+# appear as downloadable artifacts on the run's page.
+#
+# To release: set "version" in package.json, commit, then push a matching tag
+# (version 0.2.0 -> tag v0.2.0). The run builds all three platforms and creates a DRAFT
+# GitHub Release with the installers and a SHA256SUMS.txt. Review it on the Releases page
+# and press "Publish release" to make it public.
 name: Build desktop app
 
 on:
@@ -36,6 +41,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Check tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version} (expected tag v${version})."
+            exit 1
+          fi
       - run: npm ci
       - run: npm run ${{ matrix.script }} -- --publish never
         env:
@@ -51,3 +65,57 @@ jobs:
             dist/*.AppImage
             dist/*.deb
             dist/*.tar.gz
+
+  release:
+    # Only for tag pushes, and only when every platform built successfully.
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          pattern: html-editor-*
+          merge-multiple: true
+      - name: Write checksums
+        working-directory: release
+        run: |
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Write release notes
+        run: |
+          cat > notes.md <<'EOF'
+          ## Downloads
+
+          | Platform | File |
+          | --- | --- |
+          | Windows | `HTML-Editor-Setup-*.exe` |
+          | macOS, Apple Silicon | `HTML-Editor-*-mac-arm64.dmg` |
+          | macOS, Intel | `HTML-Editor-*-mac-x64.dmg` |
+          | Linux | `.AppImage` (any distro), `.deb` (Debian/Ubuntu) or `.tar.gz` |
+
+          `SHA256SUMS.txt` lists the checksum of each file.
+
+          **These builds are not code-signed.**
+          - Windows: if SmartScreen says "Windows protected your PC", click **More info** → **Run anyway**.
+          - macOS: if the app is reported as "damaged" or from an unidentified developer, move it to
+            Applications and run `xattr -cr "/Applications/HTML Editor.app"` once, or right-click → **Open**.
+
+          EOF
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # On a re-run the draft already exists, so replace its files instead.
+          if gh release create "$TAG" release/* \
+               --draft --verify-tag \
+               --title "HTML Editor ${TAG#v}" \
+               --notes-file notes.md --generate-notes; then
+            exit 0
+          fi
+          echo "Release for $TAG already exists; uploading files to it."
+          gh release upload "$TAG" release/* --clobber

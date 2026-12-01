@@ -52,6 +52,17 @@ Without a Mac or Linux machine, use the included GitHub Actions workflow (`.gith
 this folder to a GitHub repository, open the Actions tab, run "Build desktop app", and download the packages
 from the run page. It builds Windows, macOS and Linux in one go.
 
+To publish a release: set `"version"` in `package.json`, commit, and push a matching tag:
+
+```
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+The workflow checks that the tag matches the version, builds all three platforms, and creates a **draft**
+GitHub Release with the installers, a `SHA256SUMS.txt`, and install notes. Review it on the Releases page
+and press "Publish release" to make it public.
+
 The macOS build is not signed or notarized. macOS may refuse to open a downloaded copy ("damaged" or
 "unidentified developer"); right-click → Open, or run `xattr -cr "/Applications/HTML Editor.app"` once.
 
