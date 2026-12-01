@@ -1,0 +1,53 @@
+# Builds the desktop app on each operating system's own runner.
+# macOS and Linux packages cannot be produced correctly on Windows (they need symlinks and
+# Unix file permissions), so this is how those two are built.
+#
+# Run it from the repository's Actions tab ("Run workflow"), or push a tag like v0.1.0.
+# The packages appear as downloadable artifacts on the run's page.
+name: Build desktop app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+            script: dist
+          - os: macos-latest
+            name: macos
+            script: dist:mac
+          - os: ubuntu-latest
+            name: linux
+            script: dist:linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.script }} -- --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # no code-signing certificate configured
+      - uses: actions/upload-artifact@v4
+        with:
+          name: html-editor-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.zip
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.tar.gz

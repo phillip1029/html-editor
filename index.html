@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML Editor</title>
+<link rel="stylesheet" href="editor.css">
+</head>
+<body class="no-doc">
+
+<header class="bar">
+  <div class="brand" aria-hidden="true">&lt;/&gt;</div>
+  <div class="doc-id">
+    <input id="title" class="title" type="text" placeholder="Document title" aria-label="Document title" disabled>
+    <div class="file"><span id="fileName">No file open</span><span id="dirty" class="dirty" hidden>Unsaved changes</span></div>
+  </div>
+  <div class="actions">
+    <button data-act="new" title="New document">New</button>
+    <button data-act="open" title="Open (Ctrl+O)">Open</button>
+    <button data-act="save" class="primary needs-doc" title="Save (Ctrl+S)">Save</button>
+    <button data-act="saveAs" class="needs-doc" title="Save a copy under a new name">Save As</button>
+    <span class="sep"></span>
+    <button data-act="preview" class="needs-doc" title="Open the document in a new tab with its scripts running">Preview</button>
+    <button data-act="source" id="sourceBtn" class="needs-doc" aria-pressed="false" title="Edit the raw HTML">Source</button>
+  </div>
+</header>
+
+<div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting">
+  <div class="group">
+    <button data-act="undo" data-icon="undo" title="Undo (Ctrl+Z)"></button>
+    <button data-act="redo" data-icon="redo" title="Redo (Ctrl+Y)"></button>
+  </div>
+  <div class="group">
+    <select id="block" aria-label="Paragraph style" title="Paragraph style">
+      <option value="" hidden>Style</option>
+      <option value="p">Paragraph</option>
+      <option value="h1">Heading 1</option>
+      <option value="h2">Heading 2</option>
+      <option value="h3">Heading 3</option>
+      <option value="h4">Heading 4</option>
+      <option value="blockquote">Quote</option>
+      <option value="pre">Code block</option>
+    </select>
+    <select id="fontName" aria-label="Font" title="Font">
+      <option value="" hidden>Font</option>
+      <option value="Arial, Helvetica, sans-serif">Arial</option>
+      <option value="Calibri, Carlito, sans-serif">Calibri</option>
+      <option value="Cambria, Georgia, serif">Cambria</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="'Segoe UI', system-ui, sans-serif">Segoe UI</option>
+      <option value="'Times New Roman', Times, serif">Times New Roman</option>
+      <option value="Verdana, Geneva, sans-serif">Verdana</option>
+      <option value="Consolas, Menlo, monospace">Consolas</option>
+      <option value="'Courier New', Courier, monospace">Courier New</option>
+    </select>
+    <select id="fontSize" aria-label="Font size in pixels" title="Font size (px)">
+      <option value="" hidden>Size</option>
+      <option>10</option><option>12</option><option>13</option><option>14</option><option>16</option>
+      <option>18</option><option>20</option><option>24</option><option>28</option><option>32</option>
+      <option>40</option><option>48</option>
+    </select>
+  </div>
+  <div class="group">
+    <button data-cmd="bold" data-state="bold" class="t-b" title="Bold (Ctrl+B)">B</button>
+    <button data-cmd="italic" data-state="italic" class="t-i" title="Italic (Ctrl+I)">I</button>
+    <button data-cmd="underline" data-state="underline" class="t-u" title="Underline (Ctrl+U)">U</button>
+    <button data-cmd="strikeThrough" data-state="strikeThrough" class="t-s" title="Strikethrough">S</button>
+    <button data-act="code" data-icon="code" title="Inline code"></button>
+  </div>
+  <div class="group">
+    <label class="color" title="Text color"><span class="swatch-a">A</span><input type="color" id="foreColor" value="#b91c1c" aria-label="Text color"></label>
+    <label class="color" title="Highlight color"><span class="swatch-h">A</span><input type="color" id="hiliteColor" value="#fde047" aria-label="Highlight color"></label>
+    <button data-act="clear" data-icon="clear" title="Clear formatting"></button>
+  </div>
+  <div class="group">
+    <button data-cmd="insertUnorderedList" data-state="insertUnorderedList" data-icon="ul" title="Bulleted list"></button>
+    <button data-cmd="insertOrderedList" data-state="insertOrderedList" data-icon="ol" title="Numbered list"></button>
+    <button data-cmd="outdent" data-icon="outdent" title="Decrease indent"></button>
+    <button data-cmd="indent" data-icon="indent" title="Increase indent"></button>
+  </div>
+  <div class="group">
+    <button data-cmd="justifyLeft" data-state="justifyLeft" data-icon="alignL" title="Align left"></button>
+    <button data-cmd="justifyCenter" data-state="justifyCenter" data-icon="alignC" title="Align center"></button>
+    <button data-cmd="justifyRight" data-state="justifyRight" data-icon="alignR" title="Align right"></button>
+  </div>
+  <div class="group">
+    <button data-act="link" data-icon="link" title="Insert or edit link (Ctrl+K)"></button>
+    <button data-act="image" data-icon="image" title="Insert image (embedded in the file)"></button>
+    <button data-cmd="insertHorizontalRule" data-icon="hr" title="Horizontal line"></button>
+    <details class="menu" id="tableMenu">
+      <summary title="Table"><span data-icon="table"></span><span class="caret">▾</span></summary>
+      <div class="menu-items">
+        <button data-act="tableInsert">Insert table…</button>
+        <hr>
+        <button data-table="rowAbove" class="in-table">Insert row above</button>
+        <button data-table="rowBelow" class="in-table">Insert row below</button>
+        <button data-table="colLeft" class="in-table">Insert column left</button>
+        <button data-table="colRight" class="in-table">Insert column right</button>
+        <hr>
+        <button data-table="delRow" class="in-table">Delete row</button>
+        <button data-table="delCol" class="in-table">Delete column</button>
+        <button data-table="delTable" class="in-table">Delete table</button>
+      </div>
+    </details>
+  </div>
+  <div class="group" id="imgGroup" hidden>
+    <span class="label">Image</span>
+    <button data-img="25%">25%</button>
+    <button data-img="50%">50%</button>
+    <button data-img="100%">100%</button>
+    <button data-img="">Auto</button>
+    <button data-act="imgAlt" title="Description for screen readers">Alt text</button>
+  </div>
+</div>
+
+<main id="stage">
+  <div id="welcome" class="welcome">
+    <div class="card">
+      <h1>Edit an HTML file like a document</h1>
+      <p>Open a <code>.html</code> file, click into the page and type. Its styles, layout and scripts are kept as they are.</p>
+      <div class="row">
+        <button data-act="open" class="primary big">Open file</button>
+        <button data-act="new" class="big">New document</button>
+      </div>
+      <p class="hint">or drop a file anywhere in this window</p>
+    </div>
+  </div>
+  <div id="frameHost"></div>
+  <textarea id="source" spellcheck="false" aria-label="HTML source" hidden></textarea>
+</main>
+
+<footer class="status">
+  <span id="path" class="path"></span>
+  <span id="msg" class="msg" role="status"></span>
+  <span id="words"></span>
+</footer>
+
+<dialog id="linkDlg">
+  <form method="dialog">
+    <h2>Link</h2>
+    <label>Address<input id="linkUrl" type="text" placeholder="https://… or #section-id" autocomplete="off"></label>
+    <div class="dlg-actions">
+      <button value="remove" id="linkRemove" class="danger">Remove link</button>
+      <span class="grow"></span>
+      <button value="cancel">Cancel</button>
+      <button value="ok" class="primary">Apply</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="tableDlg">
+  <form method="dialog">
+    <h2>Insert table</h2>
+    <div class="two">
+      <label>Rows<input id="tblRows" type="number" min="1" max="50" value="3"></label>
+      <label>Columns<input id="tblCols" type="number" min="1" max="20" value="3"></label>
+    </div>
+    <label class="check"><input id="tblHead" type="checkbox" checked> Header row</label>
+    <div class="dlg-actions">
+      <span class="grow"></span>
+      <button value="cancel">Cancel</button>
+      <button value="ok" class="primary">Insert</button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="filePick" accept=".html,.htm,text/html" hidden>
+<input type="file" id="imgPick" accept="image/*" hidden>
+
+<script src="editor.js"></script>
+</body>
+</html>

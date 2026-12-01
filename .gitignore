@@ -1,0 +1,5 @@
+node_modules/
+dist/
+
+# Sample documents stay local: they can contain internal information.
+examples/

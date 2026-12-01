@@ -1,0 +1,62 @@
+{
+  "name": "html-editor",
+  "productName": "HTML Editor",
+  "version": "0.1.0",
+  "description": "Edit .html files like documents",
+  "author": "HTML Editor",
+  "homepage": "https://localhost/html-editor",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "local.htmleditor.app",
+    "productName": "HTML Editor",
+    "directories": { "output": "dist" },
+    "files": ["index.html", "editor.css", "editor.js", "main.js", "preload.js", "package.json", "build/icon.png"],
+    "win": { "icon": "build/icon.ico" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "HTML Editor",
+      "artifactName": "HTML-Editor-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "target": [
+        { "target": "dmg", "arch": ["x64", "arm64"] },
+        { "target": "zip", "arch": ["x64", "arm64"] }
+      ],
+      "artifactName": "HTML-Editor-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Office",
+      "maintainer": "HTML Editor maintainers <maintainers@localhost>",
+      "executableName": "html-editor",
+      "target": ["AppImage", "deb", "tar.gz"],
+      "artifactName": "HTML-Editor-${version}-linux-${arch}.${ext}"
+    },
+    "fileAssociations": [
+      {
+        "ext": "html", "name": "HTML Document", "description": "HTML Document",
+        "role": "Editor", "rank": "Alternate", "mimeType": "text/html"
+      },
+      {
+        "ext": "htm", "name": "HTML Document", "description": "HTML Document",
+        "role": "Editor", "rank": "Alternate", "mimeType": "text/html"
+      }
+    ]
+  }
+}
