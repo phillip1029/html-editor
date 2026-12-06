@@ -196,3 +196,7 @@ press **Publish release** to make it public.
 If GitHub's macOS runner is unavailable, the macOS job is cancelled and no draft is created. Re-run the
 failed job from the run's page, or build the Mac packages locally with `npm run dist:mac` and attach them to
 a release by hand.
+
+## License
+
+[MIT](LICENSE). Free to use, change and share, including commercially.

@@ -5,6 +5,7 @@
   "description": "Edit .html files like documents",
   "author": "HTML Editor",
   "homepage": "https://localhost/html-editor",
+  "license": "MIT",
   "private": true,
   "main": "main.js",
   "scripts": {
