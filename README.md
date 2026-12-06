@@ -2,6 +2,8 @@
 
 Edit a `.html` file the way you would edit a Word document: open it, click into the page, type, format, save.
 
+![HTML Editor with an AI-generated course feedback report open. The page keeps its own styling, stat cards and bar chart, and one sentence has been highlighted by a reviewer.](docs/screenshot.png)
+
 ## Why
 
 A web page (`.html`) is a good format for AI output. One file can hold headings, tables, styling, images and
